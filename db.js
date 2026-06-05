@@ -1,11 +1,13 @@
 const { Pool } = require('pg');
 
+// Neon & cloud PostgreSQL wajib SSL
+const isSSL = process.env.DATABASE_URL?.includes('neon.tech')
+  || process.env.DATABASE_URL?.includes('render.com')
+  || process.env.NODE_ENV === 'production';
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  // Railway PostgreSQL pakai SSL di production
-  ssl: process.env.NODE_ENV === 'production'
-    ? { rejectUnauthorized: false }
-    : false,
+  ssl: isSSL ? { rejectUnauthorized: false } : false,
 });
 
 // ─── Init Schema ──────────────────────────────────────────────────────────────
