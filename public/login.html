@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign In - AuditTracker BPK RI</title>
+<meta name="description" content="Login ke Sistem Audit BPK RI"/>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Roboto Mono', monospace;
+    background: #f8f9fa;
+    color: #191c1d;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-size: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    vertical-align: middle; line-height: 1; user-select: none;
+  }
+
+  .card {
+    width: 100%; max-width: 420px;
+    background: #ffffff;
+    border: 1px solid #bdcab9;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    animation: fadeInUp 0.4s ease-out;
+  }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  .card-header {
+    padding: 32px 32px 24px;
+    display: flex; flex-direction: column; align-items: center;
+    border-bottom: 1px solid rgba(189,202,185,0.3); text-align: center;
+  }
+  .card-header img { max-width: 200px; height: auto; margin-bottom: 16px; display: block; }
+  .card-header h1  { font-size: 22px; font-weight: 700; color: #191c1d; margin-bottom: 4px; }
+  .card-header p   { font-size: 13px; color: #3e4a3c; }
+
+  .card-body { padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 11px; font-weight: 600; color: #3e4a3c; text-transform: uppercase; letter-spacing: 0.07em; }
+
+  .input-wrap  { position: relative; display: flex; align-items: center; }
+  .input-icon  { position: absolute; left: 12px; color: #6e7b6b; pointer-events: none; z-index: 1; display: flex; align-items: center; }
+  .input-icon-right { position: absolute; right: 12px; color: #6e7b6b; z-index: 1; display: flex; align-items: center; }
+
+  .form-input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    background: #ffffff;
+    border: 1px solid #bdcab9; border-radius: 6px;
+    font-family: 'Roboto Mono', monospace; font-size: 14px; color: #191c1d;
+    outline: none; -webkit-appearance: none; appearance: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-input:focus { border-color: #006e25; box-shadow: 0 0 0 2px rgba(0,110,37,0.15); }
+  .form-input::placeholder { color: rgba(62,74,60,0.4); }
+
+  .btn-toggle-pwd {
+    position: absolute; right: 12px;
+    background: none; border: none; cursor: pointer;
+    color: #6e7b6b; display: flex; align-items: center; padding: 0; z-index: 1;
+  }
+  .btn-toggle-pwd:hover { color: #191c1d; }
+
+  .btn-submit {
+    width: 100%; padding: 12px;
+    background: #006e25; color: white;
+    font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 600;
+    border: none; border-radius: 6px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+  }
+  .btn-submit:hover  { background: #00531a; box-shadow: 0 4px 12px rgba(0,110,37,0.25); }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .alert { display: none; padding: 10px 14px; border-radius: 6px; font-size: 13px; }
+  .alert-error { background: #ffdad6; color: #93000a; border: 1px solid #ffb4ab; }
+
+  .card-footer {
+    padding: 16px 32px; background: #f3f4f5;
+    border-top: 1px solid #e7e8e9;
+    text-align: center; font-size: 13px; color: #3e4a3c;
+  }
+  .card-footer a { color: #006e25; font-weight: 600; }
+  .card-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="card">
+  <!-- Header -->
+  <div class="card-header">
+    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-CRued4vaq-THOnG3jTNJvsSdmkDSAbL-5tu85mpCQm0Ou-q2xqs9sxdZUlMNUfjTuenOuKJU0Y8mZpHFUUhKYkNIEj6RQ2luDTeoJrrpmpJBy2vW1fKPtOLJIB3U7SVy02zxmRBvQHQq0lDMpA0pB5HLO-06rPldrHTaY0SLkCAaIaD2_X10qHm3bbGVpZae-ZS7trTncHkdwDDBVnsahqbIivPXy3C8P_UVHrkA8qYAFAhuSuZfWDIM36bdrkL2ZglMW1FFQRv7"
+         alt="BPK RI Logo"/>
+    <h1>AuditTracker</h1>
+    <p>Institutional Integrity System</p>
+  </div>
+
+  <!-- Body -->
+  <div class="card-body">
+    <div class="alert alert-error" id="alertError"></div>
+
+    <form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:18px">
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Email</label>
+        <div class="input-wrap">
+          <span class="input-icon material-symbols-outlined">mail</span>
+          <input class="form-input" id="email" name="email"
+                 type="email" placeholder="nama@bpk.go.id" required autocomplete="email"/>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon material-symbols-outlined">lock</span>
+          <input class="form-input" id="password" name="password"
+                 type="password" placeholder="••••••••" required autocomplete="current-password"
+                 style="padding-right:40px"/>
+          <button type="button" class="btn-toggle-pwd" id="togglePwd">
+            <span class="material-symbols-outlined" id="eyeIcon">visibility</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div style="padding-top:4px">
+        <button class="btn-submit" id="loginBtn" type="submit">
+          <span id="btnLabel">Masuk</span>
+          <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div class="card-footer">
+    Belum punya akun? <a href="/register">Daftar Sekarang</a>
+  </div>
+</div>
+
+<script>
+  // Toggle password
+  const pwdInput = document.getElementById('password');
+  const eyeIcon  = document.getElementById('eyeIcon');
+  document.getElementById('togglePwd').addEventListener('click', () => {
+    if (pwdInput.type === 'password') { pwdInput.type = 'text';     eyeIcon.textContent = 'visibility_off'; }
+    else                              { pwdInput.type = 'password'; eyeIcon.textContent = 'visibility'; }
+  });
+
+  // Login submit
+  const form       = document.getElementById('loginForm');
+  const loginBtn   = document.getElementById('loginBtn');
+  const btnLabel   = document.getElementById('btnLabel');
+  const alertError = document.getElementById('alertError');
+
+  function setLoading(loading) {
+    loginBtn.disabled    = loading;
+    btnLabel.textContent = loading ? 'Memproses...' : 'Masuk';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertError.style.display = 'none';
+    setLoading(true);
+    try {
+      const res  = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:    document.getElementById('email').value.trim(),
+          password: pwdInput.value,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        btnLabel.textContent = 'Berhasil!';
+        window.location.href = data.redirect;
+      } else {
+        alertError.textContent = data.error || 'Terjadi kesalahan. Coba lagi.';
+        alertError.style.display = 'block';
+        setLoading(false);
+      }
+    } catch {
+      alertError.textContent = 'Tidak dapat terhubung ke server.';
+      alertError.style.display = 'block';
+      setLoading(false);
+    }
+  });
+</script>
+</body>
+</html>

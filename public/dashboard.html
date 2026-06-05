@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard - AuditTracker BPK RI</title>
+<meta name="description" content="Dashboard utama Sistem Audit BPK RI"/>
+<link rel="stylesheet" href="/css/shared.css"/>
+<style>
+  .stat-grid { display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:28px; }
+  @media(min-width:580px)  { .stat-grid { grid-template-columns:1fr 1fr; } }
+  @media(min-width:1100px) { .stat-grid { grid-template-columns:repeat(4,1fr); } }
+
+  .main-grid { display:grid; grid-template-columns:1fr; gap:24px; }
+  @media(min-width:1100px) { .main-grid { grid-template-columns:420px 1fr; } }
+
+  .stat-icon {
+    width:42px; height:42px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- ── Sidebar ── -->
+  <nav id="sidebar"></nav>
+
+  <!-- ── Mobile top bar ── -->
+  <div id="mobileTopNav">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-CRued4vaq-THOnG3jTNJvsSdmkDSAbL-5tu85mpCQm0Ou-q2xqs9sxdZUlMNUfjTuenOuKJU0Y8mZpHFUUhKYkNIEj6RQ2luDTeoJrrpmpJBy2vW1fKPtOLJIB3U7SVy02zxmRBvQHQq0lDMpA0pB5HLO-06rPldrHTaY0SLkCAaIaD2_X10qHm3bbGVpZae-ZS7trTncHkdwDDBVnsahqbIivPXy3C8P_UVHrkA8qYAFAhuSuZfWDIM36bdrkL2ZglMW1FFQRv7"
+           alt="BPK" style="height:30px;width:auto;object-fit:contain"/>
+      <span style="font-weight:700;font-size:15px;color:#006e25">AuditTracker</span>
+    </div>
+    <div id="userInitial" style="width:34px;height:34px;border-radius:50%;background:#006e25;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px">A</div>
+  </div>
+
+  <!-- ── Main ── -->
+  <main class="main-content">
+
+    <!-- Page header -->
+    <div class="page-header animate-in">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Selamat datang kembali, <strong id="userName">Administrator</strong> 👋</p>
+    </div>
+
+    <!-- ── Stat Cards ── -->
+    <div class="stat-grid animate-in">
+      <div class="stat-card" style="display:flex;align-items:flex-start;gap:14px">
+        <div class="stat-icon" style="background:rgba(0,110,37,0.10)">
+          <span class="material-symbols-outlined" style="color:#006e25;font-size:22px">analytics</span>
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#3e4a3c;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Total Audit</p>
+          <p style="font-size:26px;font-weight:700;color:#191c1d;line-height:1" id="statTotal">–</p>
+          <p style="font-size:12px;color:#3e4a3c;margin-top:4px">Semua audit</p>
+        </div>
+      </div>
+      <div class="stat-card" style="display:flex;align-items:flex-start;gap:14px">
+        <div class="stat-icon" style="background:rgba(0,110,37,0.10)">
+          <span class="material-symbols-outlined" style="color:#006e25;font-size:22px;font-variation-settings:'FILL' 1">check_circle</span>
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#3e4a3c;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Disetujui</p>
+          <p style="font-size:26px;font-weight:700;color:#006e25;line-height:1" id="statApproved">–</p>
+          <p style="font-size:12px;color:#3e4a3c;margin-top:4px">Audit disetujui</p>
+        </div>
+      </div>
+      <div class="stat-card" style="display:flex;align-items:flex-start;gap:14px">
+        <div class="stat-icon" style="background:rgba(115,92,0,0.10)">
+          <span class="material-symbols-outlined" style="color:#745c00;font-size:22px">pending</span>
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#3e4a3c;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Menunggu</p>
+          <p style="font-size:26px;font-weight:700;color:#745c00;line-height:1" id="statPending">–</p>
+          <p style="font-size:12px;color:#3e4a3c;margin-top:4px">Pending / Review</p>
+        </div>
+      </div>
+      <div class="stat-card" style="display:flex;align-items:flex-start;gap:14px">
+        <div class="stat-icon" style="background:rgba(0,110,37,0.10)">
+          <span class="material-symbols-outlined" style="color:#006e25;font-size:22px">account_balance_wallet</span>
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#3e4a3c;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Total Budget</p>
+          <p style="font-size:20px;font-weight:700;color:#191c1d;line-height:1" id="statBudget">–</p>
+          <p style="font-size:12px;color:#3e4a3c;margin-top:4px">Seluruh anggaran</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Main Grid ── -->
+    <div class="main-grid">
+      <!-- ── New Entry Form ── -->
+      <section class="animate-in">
+        <h2 style="font-size:18px;font-weight:700;margin-bottom:14px;color:#191c1d">Tambah Audit Baru</h2>
+        <div class="card" style="padding:24px">
+          <div id="formAlert" style="display:none;padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px"></div>
+          <form id="auditForm" style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group">
+              <label class="form-label">Judul Audit</label>
+              <input class="form-input" id="auditTitle" type="text" placeholder="mis. Audit Q3 Pemasaran" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Anggaran (Rp)</label>
+              <input class="form-input" id="auditAmount" type="number" min="0" placeholder="0" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Departemen</label>
+              <div style="position:relative">
+                <select class="form-select" id="auditDept" required style="padding-right:36px">
+                  <option disabled selected value="">Pilih Departemen</option>
+                  <option>IT &amp; Engineering</option>
+                  <option>Marketing</option>
+                  <option>HR</option>
+                  <option>Finance</option>
+                  <option>Facilities</option>
+                  <option>Operations</option>
+                  <option>Compliance</option>
+                  <option>Risk Management</option>
+                </select>
+                <span class="material-symbols-outlined" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:20px;color:#6e7b6b">expand_more</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal</label>
+              <input class="form-input" id="auditDate" type="date" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <div style="position:relative">
+                <select class="form-select" id="auditStatus" style="padding-right:36px">
+                  <option value="Pending">Pending</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Approved">Approved</option>
+                </select>
+                <span class="material-symbols-outlined" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:20px;color:#6e7b6b">expand_more</span>
+              </div>
+            </div>
+            <div style="padding-top:8px;border-top:1px solid #e1e3e4">
+              <button class="btn-primary" id="submitBtn" type="submit" style="width:100%;justify-content:center">
+                <span class="material-symbols-outlined" style="font-size:18px">add_circle</span>
+                <span id="submitLabel">Catat Audit</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ── Recent Entries ── -->
+      <section class="animate-in">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h2 style="font-size:18px;font-weight:700;color:#191c1d">Entri Terbaru</h2>
+          <a href="/audits" style="font-size:13px;font-weight:600;color:#006e25;text-decoration:none;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:.05em">
+            Lihat Semua
+            <span class="material-symbols-outlined" style="font-size:16px">arrow_forward</span>
+          </a>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Proyek</th>
+                  <th class="text-right">Anggaran</th>
+                  <th>Tanggal</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                <tr><td colspan="4" class="text-center" style="padding:28px;color:#6e7b6b">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ── Mobile bottom nav ── -->
+  <nav id="mobileBottomNav"><div id="mobileNav"></div></nav>
+</div>
+
+<div id="toast"></div>
+
+<script src="/js/nav.js"></script>
+<script>
+  document.getElementById('auditDate').value = new Date().toISOString().split('T')[0];
+
+  async function loadStats() {
+    const res = await fetch('/api/stats');
+    if (!res.ok) return;
+    const d = await res.json();
+    document.getElementById('statTotal').textContent    = d.total;
+    document.getElementById('statApproved').textContent = d.approved;
+    document.getElementById('statPending').textContent  = d.pending + d.underReview;
+    document.getElementById('statBudget').textContent   = 'Rp ' + d.totalBudget.toLocaleString('id-ID');
+    const userEl = document.getElementById('userName');
+    if (userEl && currentUser) userEl.textContent = currentUser.fullName;
+  }
+
+  async function loadRecent() {
+    const res = await fetch('/api/audits?limit=6');
+    if (!res.ok) return;
+    const { audits } = await res.json();
+    const tbody = document.getElementById('recentTableBody');
+    if (!audits.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center" style="padding:28px;color:#6e7b6b">Belum ada data</td></tr>';
+      return;
+    }
+    const badgeCls = { 'Approved':'badge-approved','Pending':'badge-pending','Under Review':'badge-review' };
+    tbody.innerHTML = audits.map(a => `
+      <tr>
+        <td style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.title)}</td>
+        <td class="text-right tabular-nums">Rp ${Number(a.amount).toLocaleString('id-ID')}</td>
+        <td style="color:#3e4a3c;white-space:nowrap">${new Date(a.date).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</td>
+        <td class="text-center"><span class="badge ${badgeCls[a.status]||'badge-pending'}">${a.status}</span></td>
+      </tr>`).join('');
+  }
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  document.getElementById('auditForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn   = document.getElementById('submitBtn');
+    const label = document.getElementById('submitLabel');
+    const alert = document.getElementById('formAlert');
+    btn.disabled = true; label.textContent = 'Menyimpan...'; alert.style.display = 'none';
+
+    const res = await fetch('/api/audits', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        title:      document.getElementById('auditTitle').value,
+        amount:     document.getElementById('auditAmount').value,
+        department: document.getElementById('auditDept').value,
+        date:       document.getElementById('auditDate').value,
+        status:     document.getElementById('auditStatus').value,
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('Audit berhasil dicatat!');
+      e.target.reset();
+      document.getElementById('auditDate').value = new Date().toISOString().split('T')[0];
+      await Promise.all([loadStats(), loadRecent()]);
+    } else {
+      alert.textContent = data.error || 'Gagal menyimpan';
+      alert.style.cssText = 'display:block;padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px;background:#ffdad6;color:#93000a;border:1px solid #ffb4ab';
+    }
+    btn.disabled = false; label.textContent = 'Catat Audit';
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    Promise.all([loadStats(), loadRecent()]);
+  });
+</script>
+</body>
+</html>

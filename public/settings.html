@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Settings - AuditTracker BPK RI</title>
+<meta name="description" content="Pengaturan akun dan profil pengguna"/>
+<link rel="stylesheet" href="/css/shared.css"/>
+<style>
+  .settings-grid { display:grid; grid-template-columns:1fr; gap:20px; }
+  @media(min-width:768px) { .settings-grid { grid-template-columns:1fr 1fr; } }
+  .avatar-ring {
+    width:72px; height:72px; border-radius:50%;
+    background:var(--primary); display:flex; align-items:center; justify-content:center;
+    color:white; font-size:28px; font-weight:700; margin:0 auto 16px;
+  }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <nav id="sidebar"></nav>
+  <div id="mobileTopNav">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-CRued4vaq-THOnG3jTNJvsSdmkDSAbL-5tu85mpCQm0Ou-q2xqs9sxdZUlMNUfjTuenOuKJU0Y8mZpHFUUhKYkNIEj6RQ2luDTeoJrrpmpJBy2vW1fKPtOLJIB3U7SVy02zxmRBvQHQq0lDMpA0pB5HLO-06rPldrHTaY0SLkCAaIaD2_X10qHm3bbGVpZae-ZS7trTncHkdwDDBVnsahqbIivPXy3C8P_UVHrkA8qYAFAhuSuZfWDIM36bdrkL2ZglMW1FFQRv7" alt="BPK" style="height:32px;width:auto;object-fit:contain"/>
+      <span style="font-weight:700;font-size:16px;color:var(--primary)">AuditTracker</span>
+    </div>
+    <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px" id="userInitial">A</div>
+  </div>
+
+  <main class="main-content">
+    <div class="page-header animate-in">
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Kelola profil dan preferensi akun Anda.</p>
+    </div>
+
+    <div class="settings-grid animate-in">
+      <!-- Profile Card -->
+      <div class="card" style="padding:24px">
+        <div style="text-align:center;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--surface-variant)">
+          <div class="avatar-ring" id="profileAvatar">A</div>
+          <h2 style="font-size:18px;font-weight:700;color:var(--on-surface)" id="profileName">Administrator</h2>
+          <p style="font-size:13px;color:var(--on-surface-variant)" id="profileEmail">admin@bpk.go.id</p>
+          <span class="badge badge-approved" style="margin-top:8px" id="profileRole">Admin</span>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--on-surface)">Edit Profil</h3>
+        <div id="profileAlert" style="display:none;padding:10px 12px;border-radius:4px;font-size:13px;margin-bottom:12px"></div>
+        <form id="profileForm" style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label class="form-label">Nama Lengkap</label>
+            <input class="form-input" id="pfFullName" type="text" required/>
+          </div>
+          <div>
+            <label class="form-label">Email</label>
+            <input class="form-input" id="pfEmail" type="email" disabled style="opacity:0.6;cursor:not-allowed;background:var(--surface-container)"/>
+            <p style="font-size:11px;color:var(--on-surface-variant);margin-top:4px">Email tidak dapat diubah</p>
+          </div>
+          <div>
+            <label class="form-label">Departemen</label>
+            <div style="position:relative">
+              <select class="form-select" id="pfDept" style="padding-left:12px;padding-right:36px">
+                <option value="internal_audit">Audit Internal</option>
+                <option value="compliance">Kepatuhan (Compliance)</option>
+                <option value="finance">Keuangan & Perbendaharaan</option>
+                <option value="risk_management">Manajemen Risiko</option>
+                <option value="it">Teknologi Informasi</option>
+              </select>
+              <span class="material-symbols-outlined" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:20px;color:var(--on-surface-variant)">expand_more</span>
+            </div>
+          </div>
+          <button class="btn-primary" type="submit" style="justify-content:center;margin-top:4px">
+            <span class="material-symbols-outlined" style="font-size:18px">save</span>
+            Simpan Perubahan
+          </button>
+        </form>
+      </div>
+
+      <!-- Security Card -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--on-surface)">
+            <span class="material-symbols-outlined" style="font-size:18px;vertical-align:-4px;color:var(--primary)">security</span>
+            Keamanan Akun
+          </h3>
+          <div id="securityAlert" style="display:none;padding:10px 12px;border-radius:4px;font-size:13px;margin-bottom:12px"></div>
+          <form id="passwordForm" style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <label class="form-label">Password Saat Ini</label>
+              <div style="position:relative">
+                <input class="form-input" id="currPwd" type="password" placeholder="••••••••" required style="padding-right:40px"/>
+                <button type="button" class="pwd-toggle" data-target="currPwd" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--on-surface-variant)">
+                  <span class="material-symbols-outlined" style="font-size:20px">visibility</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Password Baru</label>
+              <div style="position:relative">
+                <input class="form-input" id="newPwd" type="password" placeholder="Minimal 8 karakter" required style="padding-right:40px"/>
+                <button type="button" class="pwd-toggle" data-target="newPwd" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--on-surface-variant)">
+                  <span class="material-symbols-outlined" style="font-size:20px">visibility</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Konfirmasi Password Baru</label>
+              <input class="form-input" id="confirmPwd" type="password" placeholder="Ulangi password baru" required/>
+            </div>
+            <button class="btn-primary" type="submit" style="justify-content:center;background:#3d5a80">
+              <span class="material-symbols-outlined" style="font-size:18px">lock_reset</span>
+              Ganti Password
+            </button>
+          </form>
+        </div>
+
+        <!-- Account Info -->
+        <div class="card" style="padding:24px">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--on-surface)">
+            <span class="material-symbols-outlined" style="font-size:18px;vertical-align:-4px;color:var(--primary)">info</span>
+            Informasi Akun
+          </h3>
+          <div id="accountInfo">
+            <p style="color:var(--on-surface-variant);font-size:13px">Memuat...</p>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--surface-variant)">
+            <button class="btn-secondary" id="logoutAllBtn" style="width:100%;justify-content:center;color:var(--error);border-color:var(--error)">
+              <span class="material-symbols-outlined" style="font-size:18px">logout</span>
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav id="mobileBottomNav"><div id="mobileNav" style="display:flex;width:100%"></div></nav>
+</div>
+<div id="toast"></div>
+<script src="/js/nav.js"></script>
+<script>
+  let user = null;
+
+  async function loadSettings() {
+    const res = await fetch('/api/me');
+    if (!res.ok) return;
+    user = await res.json();
+
+    document.getElementById('profileName').textContent = user.fullName;
+    document.getElementById('profileEmail').textContent = user.email;
+    document.getElementById('profileAvatar').textContent = user.fullName.charAt(0).toUpperCase();
+    document.getElementById('profileRole').textContent = user.role === 'admin' ? 'Administrator' : 'Auditor';
+
+    document.getElementById('pfFullName').value = user.fullName;
+    document.getElementById('pfEmail').value = user.email;
+    document.getElementById('pfDept').value = user.department;
+
+    const deptLabels = { internal_audit:'Audit Internal', compliance:'Kepatuhan', finance:'Keuangan & Perbendaharaan', risk_management:'Manajemen Risiko', it:'Teknologi Informasi' };
+    document.getElementById('accountInfo').innerHTML = `
+      <div class="stat-row"><span style="font-size:13px;color:var(--on-surface-variant)">Nama</span><span style="font-size:13px;font-weight:600;color:var(--on-surface)">${user.fullName}</span></div>
+      <div class="stat-row"><span style="font-size:13px;color:var(--on-surface-variant)">Email</span><span style="font-size:13px;color:var(--on-surface)">${user.email}</span></div>
+      <div class="stat-row"><span style="font-size:13px;color:var(--on-surface-variant)">Departemen</span><span style="font-size:13px;color:var(--on-surface)">${deptLabels[user.department]||user.department}</span></div>
+      <div class="stat-row"><span style="font-size:13px;color:var(--on-surface-variant)">Role</span><span class="badge badge-approved">${user.role === 'admin' ? 'Administrator' : 'Auditor'}</span></div>
+    `;
+  }
+
+  // Password toggle
+  document.querySelectorAll('.pwd-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') { input.type = 'text'; icon.textContent = 'visibility_off'; }
+      else { input.type = 'password'; icon.textContent = 'visibility'; }
+    });
+  });
+
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    if (type === 'success') { el.style.background='#c6f6d5'; el.style.color='#276749'; el.style.border='1px solid #9ae6b4'; }
+    else { el.style.background='#ffdad6'; el.style.color='#93000a'; el.style.border='1px solid #ffb4ab'; }
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 4000);
+  }
+
+  // Profile form
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/settings/profile', {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ fullName: document.getElementById('pfFullName').value, department: document.getElementById('pfDept').value })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showAlert('profileAlert', 'Profil berhasil diperbarui!', 'success');
+      showToast('Profil diperbarui!');
+      await loadSettings();
+    } else { showAlert('profileAlert', data.error||'Gagal', 'error'); }
+  });
+
+  // Password form
+  document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const newPwd = document.getElementById('newPwd').value;
+    const confirmPwd = document.getElementById('confirmPwd').value;
+    if (newPwd !== confirmPwd) { showAlert('securityAlert', 'Konfirmasi password tidak cocok!', 'error'); return; }
+
+    const res = await fetch('/api/settings/password', {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ currentPassword: document.getElementById('currPwd').value, newPassword: newPwd })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showAlert('securityAlert', 'Password berhasil diubah!', 'success');
+      showToast('Password diubah!');
+      e.target.reset();
+    } else { showAlert('securityAlert', data.error||'Gagal', 'error'); }
+  });
+
+  // Logout
+  document.getElementById('logoutAllBtn').addEventListener('click', async () => {
+    await fetch('/api/logout', { method:'POST' });
+    window.location.href = '/login';
+  });
+
+  document.addEventListener('DOMContentLoaded', loadSettings);
+</script>
+<style>
+  .stat-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--surface-variant); }
+  .stat-row:last-child { border-bottom:none; }
+</style>
+</body>
+</html>

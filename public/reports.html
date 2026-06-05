@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reports - AuditTracker BPK RI</title>
+<meta name="description" content="Laporan dan analisis audit BPK RI"/>
+<link rel="stylesheet" href="/css/shared.css"/>
+<style>
+  .report-grid { display:grid; grid-template-columns:1fr; gap:20px; }
+  @media(min-width:768px) { .report-grid { grid-template-columns:1fr 1fr; } }
+  .kpi-card { background:var(--surface-container-lowest); border:1px solid var(--surface-variant); border-radius:8px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+  .stat-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--surface-variant); }
+  .stat-row:last-child { border-bottom:none; }
+  .timeline-item { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--surface-variant); }
+  .timeline-item:last-child { border-bottom:none; }
+  .timeline-dot { width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <nav id="sidebar"></nav>
+  <div id="mobileTopNav">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-CRued4vaq-THOnG3jTNJvsSdmkDSAbL-5tu85mpCQm0Ou-q2xqs9sxdZUlMNUfjTuenOuKJU0Y8mZpHFUUhKYkNIEj6RQ2luDTeoJrrpmpJBy2vW1fKPtOLJIB3U7SVy02zxmRBvQHQq0lDMpA0pB5HLO-06rPldrHTaY0SLkCAaIaD2_X10qHm3bbGVpZae-ZS7trTncHkdwDDBVnsahqbIivPXy3C8P_UVHrkA8qYAFAhuSuZfWDIM36bdrkL2ZglMW1FFQRv7" alt="BPK" style="height:32px;width:auto;object-fit:contain"/>
+      <span style="font-weight:700;font-size:16px;color:var(--primary)">AuditTracker</span>
+    </div>
+    <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px" id="userInitial">A</div>
+  </div>
+
+  <main class="main-content">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px" class="animate-in">
+      <div>
+        <h1 class="page-title">Reports</h1>
+        <p class="page-subtitle">Ringkasan laporan dan analisis audit kelembagaan.</p>
+      </div>
+      <button class="btn-secondary" id="printBtn">
+        <span class="material-symbols-outlined" style="font-size:18px">print</span>
+        Cetak Laporan
+      </button>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="report-grid animate-in" style="margin-bottom:24px">
+      <div class="kpi-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <span class="material-symbols-outlined" style="color:var(--primary);font-size:24px">bar_chart</span>
+          <h2 style="font-size:16px;font-weight:700;color:var(--on-surface)">Ringkasan Status</h2>
+        </div>
+        <div id="statusSummary">
+          <p style="color:var(--on-surface-variant);font-size:13px">Memuat...</p>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <span class="material-symbols-outlined" style="color:var(--primary);font-size:24px">account_balance_wallet</span>
+          <h2 style="font-size:16px;font-weight:700;color:var(--on-surface)">Ringkasan Anggaran</h2>
+        </div>
+        <div id="budgetSummary">
+          <p style="color:var(--on-surface-variant);font-size:13px">Memuat...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Report Table -->
+    <div class="card animate-in" style="overflow:hidden">
+      <div style="padding:20px;border-bottom:1px solid var(--surface-variant);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <h2 style="font-size:16px;font-weight:700;color:var(--on-surface)">Laporan Lengkap Audit</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="font-size:12px;font-weight:500;color:var(--on-surface-variant)">Filter:</label>
+          <div style="position:relative">
+            <select class="form-select" id="reportFilter" style="padding:6px 28px 6px 10px;font-size:13px">
+              <option value="All">Semua Status</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending">Pending</option>
+              <option value="Under Review">Under Review</option>
+            </select>
+            <span class="material-symbols-outlined" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:16px;color:var(--on-surface-variant)">expand_more</span>
+          </div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Judul Audit</th>
+              <th>Departemen</th>
+              <th style="text-align:right">Anggaran</th>
+              <th>Tanggal</th>
+              <th style="text-align:center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody">
+            <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--on-surface-variant)">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <nav id="mobileBottomNav"><div id="mobileNav" style="display:flex;width:100%"></div></nav>
+</div>
+<div id="toast"></div>
+<script src="/js/nav.js"></script>
+<script>
+  let allAudits = [];
+
+  async function loadReports() {
+    const [statsRes, auditsRes] = await Promise.all([fetch('/api/stats'), fetch('/api/audits?limit=1000')]);
+    const stats = await statsRes.json();
+    allAudits = (await auditsRes.json()).audits;
+
+    // Status summary
+    const totalRevRate = stats.total > 0 ? (stats.approved/stats.total*100).toFixed(1) : '0';
+    document.getElementById('statusSummary').innerHTML = `
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Total Audit</span><span style="font-weight:700;color:var(--on-surface)">${stats.total}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Approved</span><span style="font-weight:700;color:#006e25">${stats.approved}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Pending</span><span style="font-weight:700;color:#745c00">${stats.pending}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Under Review</span><span style="font-weight:700;color:#3e4a3c">${stats.underReview}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Tingkat Persetujuan</span><span style="font-weight:700;color:var(--on-surface)">${totalRevRate}%</span></div>
+    `;
+
+    const pendingBudget = allAudits.filter(a => a.status !== 'Approved').reduce((s,a) => s+a.amount, 0);
+    document.getElementById('budgetSummary').innerHTML = `
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Total Anggaran</span><span style="font-weight:700;color:var(--on-surface)">Rp ${stats.totalBudget.toLocaleString('id-ID')}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Disetujui</span><span style="font-weight:700;color:#006e25">Rp ${stats.approvedBudget.toLocaleString('id-ID')}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Pending/Review</span><span style="font-weight:700;color:#745c00">Rp ${pendingBudget.toLocaleString('id-ID')}</span></div>
+      <div class="stat-row"><span style="font-size:14px;color:var(--on-surface-variant)">Rata-rata per Audit</span><span style="font-weight:700;color:var(--on-surface)">Rp ${stats.total > 0 ? Math.round(stats.totalBudget/stats.total).toLocaleString('id-ID') : '0'}</span></div>
+    `;
+
+    renderTable(allAudits);
+  }
+
+  function renderTable(audits) {
+    const badgeCls = { 'Approved':'badge-approved','Pending':'badge-pending','Under Review':'badge-review' };
+    document.getElementById('reportTableBody').innerHTML = audits.length ? audits.map((a,i) => `
+      <tr>
+        <td style="color:var(--on-surface-variant)">${i+1}</td>
+        <td style="font-weight:600">${a.title}</td>
+        <td style="color:var(--on-surface-variant)">${a.department}</td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">Rp ${Number(a.amount).toLocaleString('id-ID')}</td>
+        <td style="color:var(--on-surface-variant)">${new Date(a.date).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</td>
+        <td style="text-align:center"><span class="badge ${badgeCls[a.status]||'badge-pending'}">${a.status}</span></td>
+      </tr>`).join('')
+      : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--on-surface-variant)">Tidak ada data</td></tr>';
+  }
+
+  document.getElementById('reportFilter').addEventListener('change', (e) => {
+    const val = e.target.value;
+    renderTable(val === 'All' ? allAudits : allAudits.filter(a => a.status === val));
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  document.addEventListener('DOMContentLoaded', loadReports);
+</script>
+</body>
+</html>
