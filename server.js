@@ -1,35 +1,67 @@
 require('dotenv').config();
-const express  = require('express');
-const session  = require('express-session');
-const bcrypt   = require('bcryptjs');
-const path     = require('path');
-const db       = require('./db');
+const express      = require('express');
+const cookieParser = require('cookie-parser');
+const jwt          = require('jsonwebtoken');
+const bcrypt       = require('bcryptjs');
+const path         = require('path');
+const db           = require('./db');
 
-const app  = express();
-const PORT = process.env.PORT || 3000;
+const app     = express();
+const PORT    = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'bpk-jwt-secret-fallback';
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(session({
-  secret:            process.env.SESSION_SECRET || 'bpk-fallback-secret',
-  resave:            false,
-  saveUninitialized: false,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 },
-}));
+
+// ─── JWT Helpers ──────────────────────────────────────────────────────────────
+function signToken(payload) {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+}
+
+function verifyToken(token) {
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch {
+    return null;
+  }
+}
+
+function setAuthCookie(res, payload) {
+  const token = signToken(payload);
+  res.cookie('auth_token', token, {
+    httpOnly: true,
+    secure:   process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge:   24 * 60 * 60 * 1000, // 24 jam
+  });
+  return token;
+}
 
 // ─── Auth Guard ───────────────────────────────────────────────────────────────
 function requireAuth(req, res, next) {
-  if (req.session?.userId) return next();
-  if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Unauthorized' });
-  res.redirect('/login');
+  const token = req.cookies?.auth_token;
+  const payload = verifyToken(token);
+  if (!payload) {
+    if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Unauthorized' });
+    return res.redirect('/login');
+  }
+  req.user = payload;
+  next();
 }
 
 // ─── Page Routes ──────────────────────────────────────────────────────────────
 app.get('/',          requireAuth, (_, res) => res.redirect('/dashboard'));
-app.get('/login',     (req, res)  => { if (req.session.userId) return res.redirect('/dashboard'); res.sendFile(path.join(__dirname, 'public', 'login.html')); });
-app.get('/register',  (req, res)  => { if (req.session.userId) return res.redirect('/dashboard'); res.sendFile(path.join(__dirname, 'public', 'register.html')); });
+app.get('/login',     (req, res)  => {
+  if (verifyToken(req.cookies?.auth_token)) return res.redirect('/dashboard');
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+app.get('/register',  (req, res)  => {
+  if (verifyToken(req.cookies?.auth_token)) return res.redirect('/dashboard');
+  res.sendFile(path.join(__dirname, 'public', 'register.html'));
+});
 app.get('/dashboard', requireAuth, (_, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/audits',    requireAuth, (_, res) => res.sendFile(path.join(__dirname, 'public', 'audits.html')));
 app.get('/budgets',   requireAuth, (_, res) => res.sendFile(path.join(__dirname, 'public', 'budgets.html')));
@@ -48,8 +80,7 @@ app.post('/api/login', async (req, res) => {
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) return res.status(401).json({ error: 'Email atau password salah' });
 
-    req.session.userId   = user.id;
-    req.session.userName = user.full_name;
+    setAuthCookie(res, { userId: user.id, userName: user.full_name, role: user.role });
     res.json({ success: true, redirect: '/dashboard' });
   } catch (err) {
     console.error('Login error:', err);
@@ -71,8 +102,7 @@ app.post('/api/register', async (req, res) => {
     const hashed  = await bcrypt.hash(password, 10);
     const newUser = await db.createUser({ fullName, email, password: hashed, department });
 
-    req.session.userId   = newUser.id;
-    req.session.userName = newUser.full_name;
+    setAuthCookie(res, { userId: newUser.id, userName: newUser.full_name, role: newUser.role });
     res.json({ success: true, redirect: '/dashboard' });
   } catch (err) {
     console.error('Register error:', err);
@@ -81,13 +111,13 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/logout', (req, res) => {
-  req.session.destroy();
+  res.clearCookie('auth_token');
   res.json({ success: true, redirect: '/login' });
 });
 
 app.get('/api/me', requireAuth, async (req, res) => {
   try {
-    const user = await db.findUserById(req.session.userId);
+    const user = await db.findUserById(req.user.userId);
     if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
     res.json({
       id:         user.id,
@@ -121,7 +151,7 @@ app.post('/api/audits', requireAuth, async (req, res) => {
 
     const audit = await db.createAudit({
       title, amount: parseFloat(amount), department, date, status,
-      createdBy: req.session.userId,
+      createdBy: req.user.userId,
     });
     res.status(201).json(audit);
   } catch (err) {
@@ -163,12 +193,34 @@ app.get('/api/stats', requireAuth, async (req, res) => {
   }
 });
 
+// ─── Budget API ───────────────────────────────────────────────────────────────
+app.get('/api/budgets', requireAuth, async (req, res) => {
+  try {
+    const stats = await db.getStats();
+    res.json(stats);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ─── Reports API ──────────────────────────────────────────────────────────────
+app.get('/api/reports', requireAuth, async (req, res) => {
+  try {
+    const { status, search, page = 1, limit = 50 } = req.query;
+    const result = await db.getAudits({ status, search, page: +page, limit: +limit });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // ─── Settings API ─────────────────────────────────────────────────────────────
 app.put('/api/settings/profile', requireAuth, async (req, res) => {
   try {
     const { fullName, department } = req.body;
-    const user = await db.updateUserProfile(req.session.userId, { fullName, department });
-    req.session.userName = user.full_name;
+    const user = await db.updateUserProfile(req.user.userId, { fullName, department });
+    // Refresh token dengan nama baru
+    setAuthCookie(res, { userId: user.id, userName: user.full_name, role: user.role });
     res.json({ success: true, user: { fullName: user.full_name, department: user.department } });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
@@ -183,14 +235,13 @@ app.put('/api/settings/password', requireAuth, async (req, res) => {
     if (newPassword.length < 8)
       return res.status(400).json({ error: 'Password baru minimal 8 karakter' });
 
-    const user = await db.findUserById(req.session.userId);
-    // Ambil password hash dari DB (findUserById tidak return password, pakai findUserByEmail)
+    const user = await db.findUserById(req.user.userId);
     const full = await db.findUserByEmail(user.email);
     const valid = await bcrypt.compare(currentPassword, full.password);
     if (!valid) return res.status(400).json({ error: 'Password saat ini salah' });
 
     const hashed = await bcrypt.hash(newPassword, 10);
-    await db.updateUserPassword(req.session.userId, hashed);
+    await db.updateUserPassword(req.user.userId, hashed);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
@@ -212,7 +263,6 @@ async function seedAdmin() {
     console.log('✅ Default admin dibuat: admin@bpk.go.id / Admin@12345');
   }
 
-  // Seed sample audits kalau tabel kosong
   const { total } = await db.getStats();
   if (total === 0) {
     const adminUser = await db.findUserByEmail('admin@bpk.go.id');
